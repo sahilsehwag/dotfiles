@@ -59,7 +59,16 @@
 		-- LSPs (e.g. ts_ls) tag these with DiagnosticTag.Unnecessary; Neovim 0.10+ applies
 		-- this highlight group to them. virtual_text is disabled globally so this is the only
 		-- visual indicator — keeping it distinct but subtle (no underline clash with errors).
-		vim.api.nvim_set_hl(0, 'DiagnosticUnnecessary', { fg = '#6b7280', italic = true })
+		-- Wrapped in a ColorScheme autocmd so it re-applies after every colorscheme load
+		-- (colorschemes fire ColorScheme and reset all highlights, including this one).
+		local function set_diagnostic_highlights()
+			vim.api.nvim_set_hl(0, 'DiagnosticUnnecessary', { fg = '#6b7280', italic = true })
+		end
+		set_diagnostic_highlights()
+		vim.api.nvim_create_autocmd('ColorScheme', {
+			group = vim.api.nvim_create_augroup('DiagnosticHighlights', { clear = true }),
+			callback = set_diagnostic_highlights,
+		})
 	--RANDOM
 		vim.cmd [[
 			highlight! link SignColumn LineNr

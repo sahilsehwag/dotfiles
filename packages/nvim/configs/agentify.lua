@@ -1,5 +1,5 @@
 require('agentify').setup({
-	sdk = 'omp',
+	sdk = 'pi',
 })
 
 -- <Leader>ca — ask AI about current line (normal) or selection (visual)
