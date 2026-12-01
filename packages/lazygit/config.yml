@@ -316,6 +316,20 @@ customCommands:
                   preset: branches
             command: 'arh restack -f {{.SelectedLocalBranch.Name}} --parent {{.Form.ParentBranch}}'
             output: terminal
+  # ── AI commit message (writes LAZYGIT_PENDING_COMMIT, then press 'c' to review/commit) ──
+  # Harness is swappable via env var LAZYGIT_AI_COMMIT_CMD (default: 'claude -p')
+  - key: 'g'
+    description: 'AI commit msg (repo style)'
+    context: 'files'
+    command: '$HOME/Documents/projects/personal/dotfiles/packages/lazygit/scripts/ai-commit-msg.sh repo'
+    output: log
+    loadingText: 'Generating commit message...'
+  - key: 'G'
+    description: 'AI commit msg (conventional)'
+    context: 'files'
+    command: '$HOME/Documents/projects/personal/dotfiles/packages/lazygit/scripts/ai-commit-msg.sh conventional'
+    output: log
+    loadingText: 'Generating commit message...'
 refresher:
   refreshInterval: 10 # File/submodule refresh interval in seconds. Auto-refresh can be disabled via option 'git.autoRefresh'.
   fetchInterval: 60 # Re-fetch interval in seconds. Auto-fetch can be disabled via option 'git.autoFetch'.
