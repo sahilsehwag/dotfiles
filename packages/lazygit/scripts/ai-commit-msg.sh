@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Generate a commit message from staged changes and write it to lazygit's
-# pending-commit file. Press `c` in lazygit afterwards to see it prefilled.
+# Generate a commit message from staged changes and commit with it.
 #
 # Usage: ai-commit-msg.sh <repo|conventional>
 # Env:   LAZYGIT_AI_COMMIT_CMD  harness command reading the prompt on stdin
@@ -24,9 +23,6 @@ if git diff --cached --quiet; then
 	echo "error: nothing staged" >&2
 	exit 1
 fi
-
-git_dir=$(git rev-parse --git-dir)
-out_file="$git_dir/LAZYGIT_PENDING_COMMIT"
 
 stat=$(git diff --cached --stat)
 diff=$(git diff --cached | head -c "$max")
@@ -72,13 +68,13 @@ if [ -z "$msg" ]; then
 	exit 1
 fi
 
-# lazygit format: summary, "\n", description (it trims the description).
+# Normalize to: summary, blank line, body.
 summary=$(printf '%s\n' "$msg" | head -n 1)
 body=$(printf '%s\n' "$msg" | tail -n +2 | awk 'NF{p=1} p{print}')
 if [ -n "$body" ]; then
-	printf '%s\n%s\n' "$summary" "$body" >"$out_file"
+	msg=$(printf '%s\n\n%s\n' "$summary" "$body")
 else
-	printf '%s\n' "$summary" >"$out_file"
+	msg="$summary"
 fi
 
-echo "Wrote $out_file. Press c in lazygit to review and commit."
+printf '%s\n' "$msg" | git commit -F -
